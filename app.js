@@ -190,7 +190,13 @@
     var url = SERVER + '/swiss/search?q=' + encodeURIComponent(st.q) + '&page=' + st.p +
       (TOPICS[st.tab] ? '&in=' + st.tab : '') + (st.t ? '&t=' + st.t : '') + (st.v ? '&v=1' : '');
     getJson(url).then(function (d) {
-      var list = (d.results || []).filter(function (r) { return !bad(r.title + ' ' + r.snip); }).map(function (r) {
+      var seenT = {};
+      var list = (d.results || []).filter(function (r) {
+        var k = (r.title || r.url).toLowerCase(); // the same page at two addresses shows once
+        if (seenT[k]) return false;
+        seenT[k] = 1;
+        return !bad(r.title + ' ' + r.snip);
+      }).map(function (r) {
         return { url: r.url, title: r.title || host(r.url), html: r.snip ? S.snippetHtml(r.snip) : esc(r.description || '') };
       });
       $('web').innerHTML = list.length ? list.map(result).join('') : (all ? '' : nothing('Swiss hasn’t read a page about this here yet.'));
@@ -241,7 +247,8 @@
       if (!pages.length || bad(pages[0].title)) return;
       return getJson(base + '/api/rest_v1/page/summary/' + encodeURIComponent(pages[0].title.replace(/ /g, '_'))).then(function (s) {
         if (!s.extract || s.type === 'disambiguation' || bad(s.title + ' ' + s.extract)) return;
-        var imgs = pages.filter(function (p) { return p.thumbnail && !bad(p.title); }).slice(0, 3).map(function (p) { return '<img src="' + esc(p.thumbnail.source) + '" alt="' + esc(p.title) + '" data-full="' + esc(p.thumbnail.source) + '">'; });
+        var main = s.title.toLowerCase();
+        var imgs = pages.filter(function (p, i) { return p.thumbnail && !bad(p.title) && (i === 0 || p.title.toLowerCase().indexOf(main) >= 0); }).slice(0, 3).map(function (p) { return '<img src="' + esc(p.thumbnail.source) + '" alt="' + esc(p.title) + '" data-full="' + esc(p.thumbnail.source) + '">'; });
         if (s.thumbnail && !imgs.length) imgs = ['<img src="' + esc(s.thumbnail.source) + '" alt="">'];
         box.innerHTML = '<div class="kp">' + (imgs.length ? '<div class="kp-imgs' + (imgs.length < 3 ? ' one' : '') + '">' + (imgs.length < 3 ? imgs[0] : imgs.join('')) + '</div>' : '') +
           '<div class="kp-in"><h2>' + esc(s.title) + '</h2>' + (s.description ? '<p class="kp-sub">' + esc(s.description.charAt(0).toUpperCase() + s.description.slice(1)) + '</p>' : '') +
