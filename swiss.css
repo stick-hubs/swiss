@@ -23,7 +23,7 @@ svg.w7 { flex: none; }
 .logo span { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px rgba(0, 0, 0, .18); filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .18)); }
 .logo .l1, .logo .l2, .logo .l3, .logo .l4, .logo .l5 { background-image: linear-gradient(180deg, #ff6a5a 0, #d81e12 50%, #a8120a 51%, #e83a2a 100%); }
 .logo { align-items: center; }
-.logo .flag { width: .95em; height: .95em; margin-right: .18em; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); flex: none; }
+.logo .flag { width: .9em; height: .9em; margin-right: .2em; flex: none; }
 html[data-theme="dark"] .logo .l1, html[data-theme="dark"] .logo .l2, html[data-theme="dark"] .logo .l3, html[data-theme="dark"] .logo .l4, html[data-theme="dark"] .logo .l5 { background-image: linear-gradient(180deg, #ff9a8a 0, #f04a3a 50%, #d0281a 51%, #ff6a5a 100%); }
 .logo.big { font-size: 96px; margin: 0 0 26px; }
 .logo.small { font-size: 30px; margin-right: 22px; }
