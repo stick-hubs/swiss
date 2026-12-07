@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swiss</title>
+<meta name="description" content="Swiss, the safe search engine from Stick Hubs: search the web, images and videos.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://stick-hubs.github.io/swiss/">
+<meta property="og:title" content="Swiss · Search">
+<meta property="og:description" content="The safe search engine from Stick Hubs: the web, images and videos.">
+<meta property="og:url" content="https://stick-hubs.github.io/swiss/">
+<script src="/theme.js"></script>
+<script src="/w7icons.js"></script>
+<link rel="stylesheet" href="swiss.css">
+</head>
+<body>
+<!-- the start page, like Google's -->
+<div id="home" class="home" hidden>
+  <div class="home-top"><a href="/">Stick Hubs</a><a href="/webstore/">Web Store</a><a href="/catalog.html">Catalog</a></div>
+  <div class="home-mid">
+    <h1 class="logo big" aria-label="Swiss"><span class="l1">S</span><span class="l2">w</span><span class="l3">i</span><span class="l4">s</span><span class="l5">s</span></h1>
+    <form class="sbox big" id="home-form" role="search" action="./">
+      <i data-w7="search" data-size="22"></i>
+      <input name="q" id="home-q" type="search" autocomplete="off" aria-label="Search with Swiss" placeholder="Search the web, images and videos">
+      <input type="hidden" name="tab" id="home-tab" value="">
+    </form>
+    <div class="home-btns">
+      <button class="gbtn" form="home-form" type="submit">Swiss Search</button>
+      <button class="gbtn" type="button" id="home-img">Swiss Images</button>
+      <button class="gbtn" type="button" id="home-vid">Swiss Videos</button>
+    </div>
+    <p class="home-stats" id="home-stats"></p>
+  </div>
+  <footer class="home-foot"><span>Swiss by CloudSoft · part of <a href="/">Stick Hubs</a></span><span><a href="/swiss-bot.html">About SwissBot</a><a href="#" id="home-suggest">Suggest a website</a></span></footer>
+</div>
+
+<!-- the results page -->
+<div id="serp" hidden>
+  <header class="top">
+    <a class="logo small" href="./" aria-label="Swiss home"><span class="l1">S</span><span class="l2">w</span><span class="l3">i</span><span class="l4">s</span><span class="l5">s</span></a>
+    <form class="sbox" id="top-form" role="search" action="./">
+      <input name="q" id="top-q" type="search" autocomplete="off" aria-label="Search with Swiss">
+      <input type="hidden" name="tab" id="top-tab" value="">
+      <button type="button" class="clear" id="top-clear" aria-label="Clear">&times;</button>
+      <button type="submit" class="go" aria-label="Search"><i data-w7="search" data-size="22"></i></button>
+    </form>
+    <a class="to-sh" href="/" title="Back to Stick Hubs"><i data-w7="stickman" data-size="30"></i></a>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Search types"></nav>
+  <div class="toolbar" id="toolbar" hidden></div>
+  <main class="res" id="res">
+    <div class="col" id="col"></div>
+    <aside class="panel" id="panel"></aside>
+  </main>
+  <footer class="foot">Swiss by CloudSoft · results come from SwissBot (safe websites only), Wikipedia, NASA, Open Library, OpenStreetMap, YouTube and Stick Hubs. <a href="/swiss-bot.html">About SwissBot</a></footer>
+</div>
+
+<!-- big picture / video player -->
+<div class="viewer" id="viewer" hidden>
+  <div class="vbox" role="dialog" aria-modal="true" aria-label="Preview">
+    <button type="button" class="vclose" id="vclose" aria-label="Close">&times;</button>
+    <div class="vmedia" id="vmedia"></div>
+    <div class="vinfo" id="vinfo"></div>
+  </div>
+</div>
+
+<script src="/yt-search.js"></script>
+<script src="/swiss.js"></script>
+<script src="/webstore/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
