@@ -235,7 +235,7 @@
   function panel() {
     var box = $('panel'), sh = matchStore(st.q, true)[0];
     if (sh) {
-      box.innerHTML = '<div class="kp">' + (sh.img ? '<div class="kp-imgs one"><img src="' + esc(sh.img) + '" alt=""></div>' : '') + '<div class="kp-in"><h2>' + esc(sh.name) + '</h2><p class="kp-sub">' + esc(sh.kind + ' · ' + sh.cat) + ' · CloudSoft</p>' +
+      box.innerHTML = '<div class="kp">' + (sh.img ? '<div class="kp-imgs one"><img src="' + esc(sh.img) + '" alt=""></div>' : '') + '<div class="kp-in"><h2>' + esc(sh.name) + '</h2><p class="kp-sub">' + esc(sh.kind + ' · ' + sh.cat) + ' · Helvetic Software</p>' +
         '<p>' + esc(sh.about) + '</p><div class="kp-row"><b>Price</b><span>Free</span></div><div class="kp-row"><b>From</b><span>Stick Hubs Web Store</span></div>' +
         '<a class="kp-btn" href="' + esc(sh.url) + '">' + ico('bag', 18) + 'Get it in the Web Store</a></div></div>';
       return;
