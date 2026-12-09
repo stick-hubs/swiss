@@ -24,6 +24,10 @@
   var VID_SRC = [['', 'All sources'], ['yt', 'YouTube'], ['swiss', 'Websites (SwissBot)'], ['nasa', 'NASA']];
 
   // ------------------------------------------------------------ the address holds the search: ?q=&tab=&t=&v=&src=&p=&tl=
+  // a fresh sign-in (for Hanover) comes back as #session=... on this page
+  var SESSION_KEY = 'stick-hubs-session';
+  var got = /[#&]session=([a-z0-9]{20,80})/i.exec(location.hash);
+  if (got) { try { localStorage.setItem(SESSION_KEY, got[1]); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
   var P = new URLSearchParams(location.search);
   var st = { q: (P.get('q') || '').trim().slice(0, 200), tab: P.get('tab') || 'all', t: P.get('t') || '', v: P.get('v') || '', src: P.get('src') || '', p: Math.max(0, Math.min(9, parseInt(P.get('p') || '0', 10) || 0)), tl: P.get('tl') === '1' };
   if (!MAIN.concat(MORE).some(function (x) { return x[0] === st.tab; })) st.tab = 'all';
@@ -164,7 +168,7 @@
   function webTab() {
     var col = $('col'), first = st.p === 0, all = st.tab === 'all';
     var html = '';
-    if (first && all) html += S.sitesHtml(st.q) + '<div id="answer"></div>';
+    if (first && all) html += S.sitesHtml(st.q) + '<div id="hanover"></div><div id="answer"></div>';
     if (first && st.tab === 'books') html += '<div id="answer"></div>';
     // Stick Hubs pages, apps and games
     if (first && (all || st.tab === 'stickhubs')) {
@@ -184,7 +188,7 @@
     if (first && all) {
       var a = S.answer(st.q);
       if (a) a.then(function (h) { if (h) $('answer').innerHTML = h; }).catch(function () {});
-      fandom(); wiki(true);
+      fandom(); wiki(true); hanover();
     }
     if (first && st.tab === 'books') S.booksBox(st.q).then(function (h) { $('answer').innerHTML = h || ''; });
     var url = SERVER + '/swiss/search?q=' + encodeURIComponent(st.q) + '&page=' + st.p +
@@ -204,6 +208,53 @@
       if (!list.length && !all && st.tab !== 'books') $('web').innerHTML = nothing('SwissBot hasn’t read a page about this on ' + labelOf(st.tab) + ' websites yet.');
     }).catch(function () { $('web').innerHTML = all ? '' : nothing('Couldn’t reach SwissBot. Try again in a minute.'); });
     if (first && all) panel();
+  }
+  // ------------------------------------------------------------ Hanover: the AI answer box
+  // Only on Swiss, only for signed-in people, and only when the search is a real question. The Stick Hubs server
+  // writes the answer with a free AI model from the best Swiss pages and Wikipedia, and keeps it so it's never made twice.
+  var HAN_Q = /(\?\s*$)|^(what|who|whom|whose|why|how|when|where|which|is|are|was|were|can|could|does|do|did|should|will|would|explain|define|tell me|apa|apakah|siapa|kenapa|mengapa|bagaimana|kapan|di ?mana|berapa|jelaskan)\b/i;
+  function isQuestion(q) { return (q.match(/[^\s.,!?;:]+/g) || []).length >= 3 && q.length >= 10 && HAN_Q.test(q); }
+  function session() { try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; } }
+  function hanCard(inner) {
+    return '<div class="han"><div class="han-head"><img src="hanover.png" alt="" width="28" height="28"><b>Hanover</b><span class="han-ai">AI answer</span></div>' + inner + '</div>';
+  }
+  function hanSignIn(box) {
+    box.innerHTML = hanCard('<p class="han-out">Hanover can answer questions like this one. Sign in with your Stick Hubs account to ask Hanover.</p>' +
+      '<button type="button" class="han-btn" id="han-in">' + ico('user', 16) + 'Sign in to ask Hanover</button>');
+    $('han-in').onclick = function () { location.href = SERVER + '/auth/login?return=' + encodeURIComponent(location.href.split('#')[0]); };
+  }
+  function hanover() {
+    var box = $('hanover');
+    if (!box || !isQuestion(st.q)) return;
+    if (!session()) { hanSignIn(box); return; }
+    box.innerHTML = hanCard('<p class="han-wait"><i></i><i></i><i></i>Hanover is reading the pages…</p>');
+    fetch(SERVER + '/hanover/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session() },
+      body: JSON.stringify({ q: st.q, lang: S.lang() === 'id' ? 'id' : 'en' })
+    }).then(function (r) {
+      if (r.status === 401) { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} hanSignIn(box); return null; }
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      if (!d) { if (!$('han-in')) box.innerHTML = ''; return; }
+      if (!d.answer) {
+        box.innerHTML = d.why === 'mine' ? hanCard('<p class="han-out">You’ve asked Hanover a lot of questions today. Come back tomorrow!</p>') : '';
+        return;
+      }
+      var src = {};
+      (d.sources || []).forEach(function (s) { src[s.n] = s; });
+      var text = esc(d.answer).replace(/\s*\[(\d)\]/g, function (m, n) {
+        var s = src[n];
+        return s ? '<a class="han-n" href="' + esc(s.url) + '" target="_blank" rel="noopener" title="' + esc(s.title) + '">' + n + '</a>' : '';
+      });
+      var list = (d.sources || []).filter(function (s) { return d.answer.indexOf('[' + s.n + ']') >= 0; });
+      if (!list.length) list = (d.sources || []).slice(0, 3);
+      box.innerHTML = hanCard('<p class="han-text">' + text + '</p>' +
+        '<div class="han-src">' + list.map(function (s) {
+          return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener"><span class="han-n">' + s.n + '</span><img src="' + esc(fav(s.url)) + '" alt="" loading="lazy" onerror="this.remove()">' + esc(s.title) + '</a>';
+        }).join('') + '</div>' +
+        '<p class="han-note">Hanover can make mistakes. Check the links to be sure.</p>');
+    }).catch(function () { box.innerHTML = ''; });
   }
   function labelOf(tab) { return (MAIN.concat(MORE).filter(function (x) { return x[0] === tab; })[0] || ['', ''])[1]; }
   function nothing(t) { return '<div class="nothing"><h3>' + esc(t) + '</h3><p class="wait">Try other words, or check the spelling.</p></div>'; }
